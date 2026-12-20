@@ -25,7 +25,8 @@ int playtime_get(uint64_t *total_s, uint64_t *session_s);
 
 static const char *const kGameKeys[] = {
     "LANG", "MENU_LANG", "OPERATION_MODE", "ASSUME_FOCUS", "DISCORD_RPC",
-    "QUICKSAVE", "QUICKSAVE_KEY", "QUICKLOAD_KEY", "MANUAL_SAVE_HISTORY", "EXIT_BUTTONS",
+    "QUICKSAVE", "QUICKSAVE_KEY", "QUICKLOAD_KEY", "MANUAL_SAVE_HISTORY", "NATIVE_SAVE_HISTORY",
+    "EXIT_BUTTONS",
     "FREECAM_PATCH", "FREECAM_PAD", "FREECAM_KEY",
     "GAMEPLAY_TWEAKS_ENABLED", "GAMEPLAY_ULTRAHAND_ROTATE", "GAMEPLAY_ULTRAHAND_C_AXIS",
     "GAMEPLAY_ROTATION_SENSITIVITY", "GAMEPLAY_ULTRAHAND_DISTANCE", "GAMEPLAY_DISTANCE_SENSITIVITY",
@@ -71,6 +72,7 @@ static bool g_open_history, g_history_busy;
 static void rows_save_history(void) {
     if (!history_supported()) return;
     opt_toggle("TOTK_MANUAL_SAVE_HISTORY", UI_KEEP_HISTORY, UI_KEEP_HISTORY_DESC);
+    opt_toggle("TOTK_NATIVE_SAVE_HISTORY", UI_NATIVE_HISTORY, UI_NATIVE_HISTORY_DESC);
     if (menu_mode() == MENU_CONFIG) return;   // no game runs that could load a checkpoint
     if (opt_button("##history", UI_HISTORY, UI_HISTORY_DESC, fs_history_error() ? menu_text(UI_HISTORY_ERROR) : "")) {
         free(g_points);
