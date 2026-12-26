@@ -529,7 +529,15 @@ static void hook_on_open(Cpu *c) {
 
     if (need_sb && readable(screen + 0x1a8, 8)) {
         uint64_t sb = LD64(screen + 0x1a8);
-        if (sb) rt_call(c, G_SLIDELIST_BIND_SB, 2, sb, slidelist);
+        if (sb) {
+            // The hook replaces one load inside onOpen, which goes on with the screen in x0; rt_call leaves its
+            // arguments and the callee's leftovers in the registers.
+            Cpu keep = *c;
+            rt_call(c, G_SLIDELIST_BIND_SB, 2, sb, slidelist);
+            memcpy(c->x, keep.x, sizeof c->x);
+            memcpy(c->v, keep.v, sizeof c->v);
+            c->nzcv = keep.nzcv, c->fpsr = keep.fpsr;
+        }
     }
 }
 

@@ -94,7 +94,11 @@ uint64_t rt_call(Cpu *c, uint64_t fn, int n, ...) {
     va_list ap; va_start(ap, n);
     for (int i = 0; i < n; i++) a[i] = va_arg(ap, uint64_t);
     va_end(ap);
-    (void)c;
+    // As the real one: the arguments land in the guest's registers, and guest code may change every register that a
+    // call does not keep (x0-x18, v0-v7, v16-v31).
+    memcpy(c->x, a, (size_t)n * sizeof *a);
+    for (int i = n; i < 19; i++) c->x[i] = 0xbad0000 + (uint64_t)i;
+    for (int i = 0; i < 32; i++) if (i < 8 || i > 15) memset(&c->v[i], 0xba, sizeof c->v[i]);
     if (fn == ADDR(fake_main) + 0xb49240) return (uint64_t)getter(a[0], a[1], (int)a[2]);
     if (fn == ADDR(fake_main) + 0xaa828c) {
         CHECK(a[0] == ADDR(bar) && a[1] == ADDR(slidelist), "scroll bar arguments");
@@ -141,9 +145,16 @@ static int list_setup(void) {   // the capacity the list is built with
 }
 static void list_open(void) {
     memset(&cpu, 0, sizeof cpu);
+    for (int i = 0; i < 31; i++) cpu.x[i] = 0x1000 + (uint64_t)i;
+    memset(cpu.v, 0x5a, sizeof cpu.v);
     cpu.x[0] = ADDR(screen);
+    Cpu before = cpu;
     hook(0xe70, &cpu);
     CHECK(cpu.x[21] == ADDR(slidelist), "onOpen lost the instruction it replaces");
+    // The hook stands in for one load inside the function, whose next instruction takes the screen from x0.
+    CHECK(cpu.x[0] == ADDR(screen), "onOpen lost the screen in x0");
+    before.x[21] = cpu.x[21];
+    CHECK(!memcmp(cpu.x, before.x, sizeof cpu.x) && !memcmp(cpu.v, before.v, sizeof cpu.v), "onOpen changed a register");
 }
 static uint64_t row_hook(unsigned at, int row) {   // the record manager the row is filled from
     static uint64_t singleton;
