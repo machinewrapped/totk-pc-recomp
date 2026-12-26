@@ -406,7 +406,8 @@ confirm Load. Unsaved progress is lost. The game reads the archived slot through
 save keys are disabled. The manual slot and rotating autosaves stay in place. Enable **Keep manual save history** in F1 → Game to archive
 new manual saves. It defaults to off. Switching it off stops new copies and leaves history available.
 
-When enabled at startup the port also archives the current manual slot. It keeps distinct copies under
+Turning it on does not archive the manual save that is already there: the port does that at its next start. A manual
+save made before then replaces it without a copy. The port keeps distinct copies under
 `<profile>/manual-history/` without automatic pruning. Back up this folder along with the save folder.
 When `native_save_history = 1` (off by default, opt-in via F1 → Game → Show history in Load screen), archived manual
 saves also appear inside the game's native Load screen (both Pause → System → Load and Title → Continue) with native

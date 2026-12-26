@@ -736,7 +736,8 @@
 # tex_heap_extra_mb = 0
 
 [gameplay]
-# Archive manual saves without a size limit (about 3 MB each). Off keeps existing copies.
+# Archive manual saves without a size limit (about 3 MB each). Off keeps existing copies. The manual save
+# that is there already is archived at the next start.
 # manual_save_history = 0
 # Opt-in: show archived manual saves inside the game's own Load screen (1.4.3).
 # native_save_history = 0
